@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <title>GSAP + ScrollTrigger スクロール連動カルーセルの実装</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tailwind CSS（CDN） -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + ScrollTrigger（CDN） -->
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+</head>
+<body class="bg-black text-white">
+
+  <!-- 背景動画 -->
+  <video
+    class="fixed inset-0 z-0 h-full w-full object-cover"
+    autoplay playsinline loop muted
+    src="./movie.mp4">
+  </video>
+
+  <!-- ヒーローセクション -->
+  <section class="relative z-10 flex min-h-screen items-center justify-center px-6 text-center" id="top">
+    <div>
+      <h1 class="text-4xl md:text-6xl font-bold">GSAP + ScrollTrigger Carousel</h1>
+	  <img src="./yd-logo.svg" alt="YOTSUYA DESIGN" class="w-[40%] mx-auto m-8">
+      <p class="m-6 opacity-90">スクロールに連動してスライドするカルーセルのサンプル</p>
+      <a href="#gallery" class="bg-white text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-200">カルーセルへ</a>
+    </div>
+  </section>
+
+  <!-- カルーセルセクション（ここを pin する） -->
+  <section id="gallery" class="relative z-10 h-screen w-full overflow-hidden">
+    <!-- 横に長いトラック（子の合計幅 = w-max） -->
+    <div id="track" class="flex gap-4 h-full w-max">
+      <!-- 1枚 = 100vw（等幅） -->
+      <!-- パネル1 -->
+      <div class="panel flex-shrink-0 w-screen h-full flex flex-col items-center justify-center bg-white/20 p-8">
+        <h2 class="text-4xl font-bold mb-4">Panel One</h2>
+        <p class="mb-6 text-center max-w-md">
+          The quick brown fox jumps over the lazy dog. この文章はダミーです。文字の大きさ、量、字間、行間等を確認するために入れています。
+        </p>
+        <a href="#" class="bg-white text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-200">BUTTON</a>
+      </div>
+      <!-- パネル2 -->
+      <div class="panel flex-shrink-0 w-screen h-full flex flex-col items-center justify-center  bg-white/20 p-8">
+        <h2 class="text-4xl font-bold mb-4">Panel Two</h2>
+        <p class="mb-6 text-center max-w-md">
+          The quick brown fox jumps over the lazy dog. この文章はダミーです。文字の大きさ、量、字間、行間等を確認するために入れています。
+        </p>
+        <a href="#" class="bg-white text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-200">BUTTON</a>
+      </div>
+      <!-- パネル3 -->
+      <div class="panel flex-shrink-0 w-screen h-full flex flex-col items-center justify-center  bg-white/20 p-8">
+        <h2 class="text-4xl font-bold mb-4">Panel Three</h2>
+        <p class="mb-6 text-center max-w-md">
+          The quick brown fox jumps over the lazy dog. この文章はダミーです。文字の大きさ、量、字間、行間等を確認するために入れています。
+        </p>
+        <a href="#" class="bg-white text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-200">BUTTON</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTAセクション -->
+  <section class="relative z-10 flex min-h-screen items-center justify-center px-6">
+    <div class="rounded-2xl bg-white/10 p-8 text-center">
+      <h2 class="text-3xl md:text-3xl font-semibold">Horizontal Carousel (GSAP)</h2>
+      <p class="mt-3 opacity-90">GSAP + ScrollTrigger でスクロールに連動してスライドするカルーセルを実装しました。</p>
+	  <p class="mt-6"><a href="#top" class="bg-white text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-200">OK</a></p>
+    </div>
+  </section>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const container = document.getElementById('gallery'); // 固定するビューポート
+    const track = document.getElementById('track');       // 横に動かすトラック
+
+    const getMax = () => track.scrollWidth - container.clientWidth; // 必要な移動量
+
+    gsap.set(track, { x: 0 });
+
+    gsap.to(track, {
+      x: () => -getMax(),          // 左へ移動（終点でちょうど収まる）
+      ease: "none",                // スクロール量と線形同期
+      scrollTrigger: {
+        trigger: container,        // ここを pin する
+        start: "top top",
+        end: () => "+=" + getMax(),// スクロール距離 = 必要移動量
+        scrub: 0.6,                // スクロール追従（0.2〜1.0で調整）
+        pin: true,                 // 固定して“横移動だけ”に見せる
+        invalidateOnRefresh: true, // リサイズ時に再計算
+      }
+    });
+
+    // レイアウト決定後に再計算
+    window.addEventListener("load", () => ScrollTrigger.refresh());
+    window.addEventListener("resize", () => ScrollTrigger.refresh());
+  </script>
+</body>
+</html>
